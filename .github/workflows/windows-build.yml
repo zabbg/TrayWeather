@@ -52,6 +52,27 @@ jobs:
           echo "Excluding unavailable Qt library translations from test build..."
           sed -i '/<file>translations\/qt_.*\.qm<\/file>/d' languages/translations.qrc
 
+     
+      - name: Adapt legacy Qt Charts includes
+        run: |
+          echo "Updating legacy Qt Charts header paths..."
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          for path in Path(".").rglob("*"):
+              if path.suffix not in (".cpp", ".h"):
+                  continue
+              text = path.read_text(encoding="utf-8")
+              updated = re.sub(
+                  r'#include\s*<charts/(?:[^>]+/)?(q[a-z0-9]+\.h)>',
+                  lambda m: '#include <QtCharts/' + m.group(1) + '>',
+                  text
+              )
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+                  print("Updated:", path)
+          PY
       - name: Configure CMake
         run: |
           cmake -S . -B build -G Ninja \
