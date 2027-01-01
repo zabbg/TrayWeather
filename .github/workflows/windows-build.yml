@@ -44,11 +44,19 @@ jobs:
           test -f /ucrt64/bin/Qt5WebKitWidgets.dll
           echo "Qt WebKit is installed."
 
+     
+      
+      - name: Prepare translation resources
+        run: |
+          echo "Excluding unavailable Qt library translations from test build..."
+          sed -i '/<file>translations\/qt_.*\.qm<\/file>/d' languages/translations.qrc
+
       - name: Configure CMake
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH=/ucrt64
+
 
       - name: Build TrayWeather
         run: |
