@@ -89,7 +89,7 @@ jobs:
         run: |
           mkdir -p package
           cp build/TrayWeather.exe package/
-          windeployqt --release package/TrayWeather.exe
+          /ucrt64/bin/windeployqt-qt5.exe --release package/TrayWeather.exe
           cp /ucrt64/bin/Qt5WebKit*.dll package/
           cp /ucrt64/bin/QtWeb*.exe package/ 2>/dev/null || true
 
