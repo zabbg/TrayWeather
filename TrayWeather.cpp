@@ -505,7 +505,7 @@ void TrayWeather::updateTooltip()
         QPainter painter(&tempPixmap);
 
         const auto roundedTemp = static_cast<int>(std::nearbyint(m_current.temp));
-        const auto roundedString = QString::number(roundedTemp) + (m_configuration.trayTextDegree ? QString::fromUtf8("\u00B0") : QString());
+        const auto roundedString = QString::number(roundedTemp);
 
         QFont font;
         font.fromString(m_configuration.trayTextFont);
@@ -568,6 +568,21 @@ void TrayWeather::updateTooltip()
           painter.translate(-rect.center()+difference);
           painter.drawImage(QPoint{0,0}, tempPixmap.toImage());
           painter.end();
+        }
+
+        // Draw the degree mark separately, after fitting the digits to the tray icon.
+        // It must not participate in the text bounding rectangle used for scaling.
+        if(m_configuration.trayTextDegree)
+        {
+          QPainter degreePainter(&pixmap);
+          degreePainter.setRenderHint(QPainter::TextAntialiasing, true);
+          QFont degreeFont = font;
+          degreeFont.setPixelSize(74);
+          degreeFont.setLetterSpacing(QFont::AbsoluteSpacing, 0);
+          degreePainter.setFont(degreeFont);
+          degreePainter.setPen(color);
+          degreePainter.drawText(QRect(294, 14, 80, 105), Qt::AlignHCenter | Qt::AlignTop,
+                                 QString::fromUtf8("\u00B0"));
         }
       }
       break;
