@@ -1207,7 +1207,7 @@ void TrayWeather::checkForUpdates()
   {
     if(m_updatesTimer.isActive()) m_updatesTimer.stop();
     auto msec = now.msecsTo(last);
-    m_updatesTimer.singleShot(msec, SLOT(checkForUpdates));
+    m_updatesTimer.start(static_cast<int>(msec));
   }
   else
   {
