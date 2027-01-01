@@ -34,6 +34,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QPainter>
+#include <QPainterPath>
 #include <QFile>
 #include <QImage>
 #include <QGraphicsPixmapItem>
@@ -523,7 +524,64 @@ void TrayWeather::updateTooltip()
         painter.setPen(color);
         painter.setRenderHint(QPainter::RenderHint::TextAntialiasing, true);
         painter.setRenderHint(QPainter::RenderHint::HighQualityAntialiasing, true);
-        painter.drawText(tempPixmap.rect(), Qt::AlignCenter, roundedString);
+        // Render the degree separately: fitting "27°" as one string makes
+        // the digits unnecessarily small in the Windows notification area.
+        auto drawTemperature = [&](QPainter &targetPainter)
+        {
+          if(!m_configuration.trayTextDegree)
+          {
+            targetPainter.drawText(tempPixmap.rect(), Qt::AlignCenter, roundedString);
+            return;
+          }
+
+          const QString digits = QString::number(roundedTemp);
+          QPainterPath digitPath;
+          digitPath.addText(0, 0, font, digits);
+          const QRectF digitBounds = digitPath.boundingRect();
+          if(digitBounds.isEmpty()) return;
+
+          QFont degreeFont(font);
+          degreeFont.setPixelSize(95);
+          QPainterPath degreePath;
+          degreePath.addText(0, 0, degreeFont, QString::fromUtf8("\\u00B0"));
+          const QRectF degreeBounds = degreePath.boundingRect();
+
+          // Allocate most of the available width to the digits. Reserve a
+          // small top-right region for the degree, including a visual gap.
+          const qreal canvasSize = 384.0;
+          const qreal padding = 12.0;
+          const qreal degreeWidth = 52.0;
+          const qreal gap = 5.0;
+          const qreal digitMaxWidth = canvasSize - 2*padding - degreeWidth - gap;
+          const qreal digitMaxHeight = canvasSize - 2*padding;
+          const qreal digitScale = std::min(digitMaxWidth / digitBounds.width(),
+                                            digitMaxHeight / digitBounds.height());
+          const qreal digitWidth = digitBounds.width() * digitScale;
+          const qreal digitHeight = digitBounds.height() * digitScale;
+          const qreal totalWidth = digitWidth + gap + degreeWidth;
+          const qreal left = (canvasSize - totalWidth) / 2.0;
+          const qreal top = (canvasSize - digitHeight) / 2.0;
+
+          targetPainter.save();
+          targetPainter.translate(left - digitBounds.left()*digitScale,
+                                  top - digitBounds.top()*digitScale);
+          targetPainter.scale(digitScale, digitScale);
+          targetPainter.drawPath(digitPath);
+          targetPainter.restore();
+
+          if(!degreeBounds.isEmpty())
+          {
+            const qreal degreeScale = std::min(degreeWidth / degreeBounds.width(),
+                                                70.0 / degreeBounds.height());
+            targetPainter.save();
+            targetPainter.translate(left + digitWidth + gap - degreeBounds.left()*degreeScale,
+                                    top + 8.0 - degreeBounds.top()*degreeScale);
+            targetPainter.scale(degreeScale, degreeScale);
+            targetPainter.drawPath(degreePath);
+            targetPainter.restore();
+          }
+        };
+        drawTemperature(painter);
 
         if(m_configuration.trayTextBorder)
         {
@@ -541,7 +599,7 @@ void TrayWeather::updateTooltip()
 
           // repaint the temperature, it was overwritten by path.
           painter.setPen(color);
-          painter.drawText(tempPixmap.rect(), Qt::AlignCenter, roundedString);
+          drawTemperature(painter);
         }
         painter.end();
 
