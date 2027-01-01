@@ -575,15 +575,14 @@ void TrayWeather::updateTooltip()
         if(m_configuration.trayTextDegree)
         {
           QPainter degreePainter(&pixmap);
-          degreePainter.setRenderHint(QPainter::TextAntialiasing, true);
-          QFont degreeFont = font;
-          degreeFont.setPixelSize(74);
-          degreeFont.setLetterSpacing(QFont::AbsoluteSpacing, 0);
-          degreePainter.setFont(degreeFont);
-          degreePainter.setPen(color);
-          degreePainter.drawText(QRect(294, 14, 80, 105), Qt::AlignHCenter | Qt::AlignTop,
-                                 QString::fromUtf8("\u00B0"));
+          degreePainter.setRenderHint(QPainter::Antialiasing, true);
+          QPen degreePen(color);
+          degreePen.setWidth(22);
+          degreePainter.setPen(degreePen);
+          degreePainter.setBrush(Qt::NoBrush);
+          degreePainter.drawEllipse(QRect(292, 36, 62, 62));
         }
+
       }
       break;
   }
