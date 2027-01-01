@@ -6,46 +6,65 @@ on:
   push:
     branches:
       - fix-tray-temperature-degree
+    paths:
+      - '.github/workflows/windows-build.yml'
+      - '**/*.cpp'
+      - '**/*.h'
+      - 'CMakeLists.txt'
 
 jobs:
   build:
     runs-on: windows-2022
 
+    defaults:
+      run:
+        shell: msys2 {0}
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install Qt 5
-        uses: jurplel/install-qt-action@v4
+      - name: Install MSYS2 and Qt dependencies
+        uses: msys2/setup-msys2@v2
         with:
-          version: '5.15.2'
-          arch: win64_mingw81
-          modules: qtcharts
-          cache: true
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-qt5-base
+            mingw-w64-ucrt-x86_64-qt5-tools
+            mingw-w64-ucrt-x86_64-qt5-charts
+            mingw-w64-ucrt-x86_64-qtwebkit
 
-      - name: Check Qt dependencies
-        shell: pwsh
+      - name: Verify Qt WebKit
         run: |
-          Write-Host "Qt installation: $env:Qt5_DIR"
-          Get-ChildItem "$env:Qt5_DIR" -ErrorAction SilentlyContinue
-          Write-Host "Checking for Qt WebKit..."
-          Get-ChildItem "$env:RUNNER_WORKSPACE" -Recurse -Filter "Qt5WebKitWidgetsConfig.cmake" -ErrorAction SilentlyContinue |
-            Select-Object -First 10 -ExpandProperty FullName
+          echo "Checking Qt WebKit..."
+          test -f /ucrt64/bin/Qt5WebKitWidgets.dll
+          echo "Qt WebKit is installed."
 
       - name: Configure CMake
-        shell: pwsh
         run: |
-          cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH=/ucrt64
 
       - name: Build TrayWeather
-        shell: pwsh
         run: |
           cmake --build build --parallel 2
 
-      - name: Upload executable
-        if: success()
+      - name: Prepare test package
+        run: |
+          mkdir -p package
+          cp build/TrayWeather.exe package/
+          windeployqt --release package/TrayWeather.exe
+          cp /ucrt64/bin/Qt5WebKit*.dll package/
+          cp /ucrt64/bin/QtWeb*.exe package/ 2>/dev/null || true
+
+      - name: Upload Windows test build
         uses: actions/upload-artifact@v4
         with:
-          name: TrayWeather-Windows-Test
-          path: build/TrayWeather.exe
+          name: TrayWeather-Degree-Fix-Windows
+          path: package/
           if-no-files-found: error
