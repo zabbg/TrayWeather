@@ -2,6 +2,7 @@
   <qresource prefix="/TrayWeather">
     <file>es_ES.qm</file>
     <file>ru_RU.qm</file>
+    <file>bg_BG.qm</file>
     <file>de_DE.qm</file>
     <file>fr_FR.qm</file>
     <file>zh_CN.qm</file>
