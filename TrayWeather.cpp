@@ -563,6 +563,8 @@ void TrayWeather::updateTooltip()
           const qreal top = (canvasSize - digitHeight) / 2.0;
 
           targetPainter.save();
+          targetPainter.setPen(Qt::NoPen);
+          targetPainter.setBrush(color);
           targetPainter.translate(left - digitBounds.left()*digitScale,
                                   top - digitBounds.top()*digitScale);
           targetPainter.scale(digitScale, digitScale);
@@ -574,6 +576,8 @@ void TrayWeather::updateTooltip()
             const qreal degreeScale = std::min(degreeWidth / degreeBounds.width(),
                                                 70.0 / degreeBounds.height());
             targetPainter.save();
+            targetPainter.setPen(Qt::NoPen);
+            targetPainter.setBrush(color);
             targetPainter.translate(left + digitWidth + gap - degreeBounds.left()*degreeScale,
                                     top + 8.0 - degreeBounds.top()*degreeScale);
             targetPainter.scale(degreeScale, degreeScale);
