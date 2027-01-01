@@ -657,6 +657,7 @@ void load(Configuration &configuration)
   configuration.trayTextDegree  = settings.value(TRAY_TEXT_DRAW_DEGREE, false).toBool();
   configuration.trayTextFont    = settings.value(TRAY_TEXT_FONT, QString()).toString();
   configuration.trayFontSpacing = settings.value(TRAY_TEXT_FONT_SPACING, 0).toInt();
+  configuration.trayTextScale   = qBound(60, settings.value("TrayTextScale", 100).toInt(), 110);
   configuration.trayBorderAuto  = settings.value(TRAY_TEXT_BORDER_AUTO, true).toBool();
   configuration.trayBorderColor = settings.value(TRAY_TEXT_BORDER_COLOR, "#FFFFFFFF").toString();
   configuration.trayBackAuto    = settings.value(TRAY_BACKGROUND_AUTO, true).toBool();
@@ -753,6 +754,7 @@ void save(const Configuration &configuration)
   settings.setValue(TRAY_TEXT_DRAW_DEGREE,    configuration.trayTextDegree);
   settings.setValue(TRAY_TEXT_FONT,           configuration.trayTextFont);
   settings.setValue(TRAY_TEXT_FONT_SPACING,   configuration.trayFontSpacing);
+  settings.setValue("TrayTextScale",          configuration.trayTextScale);
   settings.setValue(TRAY_TEXT_BORDER_AUTO,    configuration.trayBorderAuto);
   settings.setValue(TRAY_TEXT_BORDER_COLOR,   configuration.trayTextColor);
   settings.setValue(TRAY_BACKGROUND_AUTO,     configuration.trayBackAuto);
