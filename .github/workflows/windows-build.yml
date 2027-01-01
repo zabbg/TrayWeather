@@ -85,6 +85,7 @@ jobs:
         run: |
           cmake --build build --parallel 2
 
+      
       - name: Prepare test package
         run: |
           mkdir -p package
@@ -92,6 +93,51 @@ jobs:
           /ucrt64/bin/windeployqt-qt5.exe --release --no-angle package/TrayWeather.exe
           cp /ucrt64/bin/Qt5WebKit*.dll package/
           cp /ucrt64/bin/QtWeb*.exe package/ 2>/dev/null || true
+
+          echo "Collecting additional DLL dependencies..."
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          import subprocess
+
+          source = Path("/ucrt64/bin")
+          target = Path("package")
+          queue = list(target.rglob("*.exe")) + list(target.rglob("*.dll"))
+          scanned = set()
+
+          while queue:
+              binary = queue.pop()
+              key = str(binary.resolve())
+              if key in scanned:
+                  continue
+              scanned.add(key)
+
+              result = subprocess.run(
+                  ["objdump", "-p", str(binary)],
+                  capture_output=True, text=True
+              )
+              for line in result.stdout.splitlines():
+                  if "DLL Name:" not in line:
+                      continue
+                  name = line.split("DLL Name:", 1)[1].strip()
+                  match = source / name
+                  if not match.exists():
+                      match = next(
+                          (p for p in source.glob("*.dll")
+                           if p.name.lower() == name.lower()),
+                          None
+                      )
+                  if match and match.exists():
+                      destination = target / match.name
+                      if not destination.exists():
+                          shutil.copy2(match, destination)
+                          print("Added:", match.name)
+                          queue.append(destination)
+          PY
+
+          echo "Package contents:"
+          ls -la package/
+
 
       - name: Upload Windows test build
         uses: actions/upload-artifact@v4
