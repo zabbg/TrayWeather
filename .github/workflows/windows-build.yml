@@ -38,6 +38,7 @@ jobs:
             mingw-w64-ucrt-x86_64-qt5-charts
             mingw-w64-ucrt-x86_64-qt5-winextras
             mingw-w64-ucrt-x86_64-qtwebkit
+            mingw-w64-ucrt-x86_64-python
 
       - name: Verify Qt WebKit
         run: |
