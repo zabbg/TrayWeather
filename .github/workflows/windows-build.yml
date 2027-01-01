@@ -36,6 +36,7 @@ jobs:
             mingw-w64-ucrt-x86_64-qt5-base
             mingw-w64-ucrt-x86_64-qt5-tools
             mingw-w64-ucrt-x86_64-qt5-charts
+            mingw-w64-ucrt-x86_64-qt5-svg
             mingw-w64-ucrt-x86_64-qt5-winextras
             mingw-w64-ucrt-x86_64-qtwebkit
             mingw-w64-ucrt-x86_64-python
@@ -91,6 +92,16 @@ jobs:
           mkdir -p package
           cp build/TrayWeather.exe package/
           /ucrt64/bin/windeployqt-qt5.exe --release --no-angle package/TrayWeather.exe
+          
+          echo "Deploying Qt SVG support..."
+          mkdir -p package/imageformats package/iconengines
+          cp /ucrt64/bin/Qt5Svg.dll package/
+          cp /ucrt64/share/qt5/plugins/imageformats/qsvg.dll package/imageformats/
+          cp /ucrt64/share/qt5/plugins/iconengines/qsvgicon.dll package/iconengines/
+          test -f package/Qt5Svg.dll
+          test -f package/imageformats/qsvg.dll
+          test -f package/iconengines/qsvgicon.dll
+
           echo "Copying MinGW runtime libraries..."
           cp /ucrt64/bin/libgcc_s_seh-1.dll package/
           cp /ucrt64/bin/libstdc++-6.dll package/
