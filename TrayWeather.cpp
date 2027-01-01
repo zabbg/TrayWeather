@@ -572,16 +572,22 @@ void TrayWeather::updateTooltip()
 
         // Draw the degree mark separately, after fitting the digits to the tray icon.
         // It must not participate in the text bounding rectangle used for scaling.
+        
         if(m_configuration.trayTextDegree)
         {
           QPainter degreePainter(&pixmap);
           degreePainter.setRenderHint(QPainter::Antialiasing, true);
+
           QPen degreePen(color);
-          degreePen.setWidth(22);
+          degreePen.setWidth(18);
+          degreePen.setCapStyle(Qt::RoundCap);
+
           degreePainter.setPen(degreePen);
           degreePainter.setBrush(Qt::NoBrush);
-          degreePainter.drawEllipse(QRect(292, 36, 62, 62));
+
+          degreePainter.drawEllipse(QRect(270, 22, 90, 90));
         }
+
 
       }
       break;
