@@ -286,6 +286,7 @@ void ConfigurationDialog::getConfiguration(Configuration &configuration) const
   configuration.trayTextDegree  = m_drawDegree->isChecked();
   configuration.trayTextFont    = m_validFont ? m_font.toString() : m_fontButton->property("initial_font").toString();
   configuration.trayFontSpacing = m_spacingSpinBox->value();
+  configuration.trayTextScale   = m_textScaleSpinBox->value();
   configuration.trayBorderAuto  = m_borderColor->isChecked();
   configuration.trayBorderColor = m_borderColorButton->property("iconColor").toString();
   configuration.trayBackAuto    = m_backgroundColor->isChecked();
@@ -583,6 +584,13 @@ void ConfigurationDialog::connectSignals()
   connect(m_iconSize, SIGNAL(valueChanged(int)),
           this,       SLOT(updateTemperatureIcon()));
 
+  connect(m_textScaleSlider, SIGNAL(valueChanged(int)),
+          m_textScaleSpinBox, SLOT(setValue(int)));
+  connect(m_textScaleSpinBox, SIGNAL(valueChanged(int)),
+          m_textScaleSlider, SLOT(setValue(int)));
+  connect(m_textScaleSlider, SIGNAL(valueChanged(int)),
+          this, SLOT(updateTemperatureIcon()));
+
   connect(m_geoFind, SIGNAL(clicked()), 
           this,      SLOT(onSearchButtonClicked()));
 
@@ -863,6 +871,8 @@ void ConfigurationDialog::setConfiguration(const Configuration &configuration)
   m_theme->setCurrentIndex(configuration.lightTheme ? 0 : 1);
   m_trayIconTheme->setCurrentIndex(static_cast<int>(configuration.iconTheme));
   m_iconSize->setValue(configuration.trayIconSize);
+  m_textScaleSlider->setValue(configuration.trayTextScale);
+  m_textScaleSpinBox->setValue(configuration.trayTextScale);
   m_barWidthSlider->setValue(configuration.barWidth);
   m_barWidthSpinbox->setValue(configuration.barWidth);
 
@@ -1775,6 +1785,11 @@ QPixmap ConfigurationDialog::generateTemperatureIconPixmap(QFont &font)
     ratioY *= ratio;
   }
   
+  // User-controlled text scale, independent of the icon-size option.
+  const double textScale = static_cast<double>(m_textScaleSlider->value()) / 100.;
+  ratioX *= textScale;
+  ratioY *= textScale;
+
   QPixmap background(m_pixmap);
   painter.begin(&background);
   painter.setRenderHint(QPainter::RenderHint::HighQualityAntialiasing, true);
