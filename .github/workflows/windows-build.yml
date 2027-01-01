@@ -40,6 +40,7 @@ jobs:
             mingw-w64-ucrt-x86_64-qt5-winextras
             mingw-w64-ucrt-x86_64-qtwebkit
             mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-openssl
 
       - name: Verify Qt WebKit
         run: |
@@ -106,6 +107,13 @@ jobs:
           cp /ucrt64/bin/libgcc_s_seh-1.dll package/
           cp /ucrt64/bin/libstdc++-6.dll package/
           cp /ucrt64/bin/libwinpthread-1.dll package/
+          
+          echo "Deploying OpenSSL libraries..."
+          cp /ucrt64/bin/libssl-*-x64.dll package/
+          cp /ucrt64/bin/libcrypto-*-x64.dll package/
+          echo "OpenSSL files included:"
+          ls package/libssl* package/libcrypto*
+
 
           echo "Copying remaining DLL dependencies..."
           ldd package/TrayWeather.exe | awk '/=> \/ucrt64\// {print $3}' | sort -u | xargs -r -I '{}' cp -n '{}' package/
