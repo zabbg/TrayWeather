@@ -303,6 +303,7 @@ struct Configuration
     bool               trayTextDegree;  /** true to display the degree symbol in the tray text.            */
     QString            trayTextFont;    /** font used for temperature icon.                                */
     int                trayFontSpacing; /** spacing between font characters (-25 to 25).                   */
+    int                trayTextScale;   /** visual temperature text scale in percent (60 to 110).          */
     bool               trayBorderAuto;  /** true to use a automatic color for the temperature icon border. */
     QColor             trayBorderColor; /** color to use in the temperature icon border.                   */
     bool               trayBackAuto;    /** true to use transparent color for the icons background.        */
@@ -369,6 +370,7 @@ struct Configuration
     , trayTextDegree  {true}
     , trayTextFont    {""}
     , trayFontSpacing {0}
+    , trayTextScale   {100}
     , trayBorderAuto  {true}
     , trayBorderColor {Qt::black}
     , trayBackAuto    {true}
