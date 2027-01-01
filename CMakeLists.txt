@@ -92,6 +92,7 @@ include_directories(
 set(TRANSLATIONS_TS_FILES
   languages/es_ES.ts
   languages/ru_RU.ts
+  languages/bg_BG.ts
   languages/de_DE.ts
   languages/fr_FR.ts
   languages/zh_CN.ts
