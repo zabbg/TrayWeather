@@ -1,0 +1,51 @@
+
+name: TrayWeather Windows Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix-tray-temperature-degree
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Qt 5
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          arch: win64_mingw81
+          modules: qtcharts
+          cache: true
+
+      - name: Check Qt dependencies
+        shell: pwsh
+        run: |
+          Write-Host "Qt installation: $env:Qt5_DIR"
+          Get-ChildItem "$env:Qt5_DIR" -ErrorAction SilentlyContinue
+          Write-Host "Checking for Qt WebKit..."
+          Get-ChildItem "$env:RUNNER_WORKSPACE" -Recurse -Filter "Qt5WebKitWidgetsConfig.cmake" -ErrorAction SilentlyContinue |
+            Select-Object -First 10 -ExpandProperty FullName
+
+      - name: Configure CMake
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build TrayWeather
+        shell: pwsh
+        run: |
+          cmake --build build --parallel 2
+
+      - name: Upload executable
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TrayWeather-Windows-Test
+          path: build/TrayWeather.exe
+          if-no-files-found: error
