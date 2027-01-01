@@ -657,7 +657,7 @@ void load(Configuration &configuration)
   configuration.trayTextDegree  = settings.value(TRAY_TEXT_DRAW_DEGREE, false).toBool();
   configuration.trayTextFont    = settings.value(TRAY_TEXT_FONT, QString()).toString();
   configuration.trayFontSpacing = settings.value(TRAY_TEXT_FONT_SPACING, 0).toInt();
-  configuration.trayTextScale   = qBound(60, settings.value("TrayTextScale", 100).toInt(), 110);
+  configuration.trayTextScale   = qBound(60, settings.value("TrayTextScale", 100).toInt(), 130);
   configuration.trayBorderAuto  = settings.value(TRAY_TEXT_BORDER_AUTO, true).toBool();
   configuration.trayBorderColor = settings.value(TRAY_TEXT_BORDER_COLOR, "#FFFFFFFF").toString();
   configuration.trayBackAuto    = settings.value(TRAY_BACKGROUND_AUTO, true).toBool();
