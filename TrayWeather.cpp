@@ -543,7 +543,7 @@ void TrayWeather::updateTooltip()
           QFont degreeFont(font);
           degreeFont.setPixelSize(95);
           QPainterPath degreePath;
-          degreePath.addText(0, 0, degreeFont, QString::fromUtf8("\\u00B0"));
+          degreePath.addText(0, 0, degreeFont, QString(QChar(0x00B0)));
           const QRectF degreeBounds = degreePath.boundingRect();
 
           // Allocate most of the available width to the digits. Reserve a
