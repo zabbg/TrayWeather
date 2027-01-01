@@ -91,6 +91,13 @@ jobs:
           mkdir -p package
           cp build/TrayWeather.exe package/
           /ucrt64/bin/windeployqt-qt5.exe --release --no-angle package/TrayWeather.exe
+          echo "Copying MinGW runtime libraries..."
+          cp /ucrt64/bin/libgcc_s_seh-1.dll package/
+          cp /ucrt64/bin/libstdc++-6.dll package/
+          cp /ucrt64/bin/libwinpthread-1.dll package/
+
+          echo "Copying remaining DLL dependencies..."
+          ldd package/TrayWeather.exe | awk '/=> \/ucrt64\// {print $3}' | sort -u | xargs -r -I '{}' cp -n '{}' package/
           cp /ucrt64/bin/Qt5WebKit*.dll package/
           cp /ucrt64/bin/QtWeb*.exe package/ 2>/dev/null || true
 
