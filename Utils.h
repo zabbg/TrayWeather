@@ -165,6 +165,7 @@ static QList<LanguageData> TRANSLATIONS = {
     { "English",                ":/TrayWeather/languages/en.svg", "en_EN", "Félix de las Pozas Álvarez"    },
     { "Español (España)",       ":/TrayWeather/languages/es.svg", "es_ES", "Félix de las Pozas Álvarez"    },
     { "Русский",                ":/TrayWeather/languages/ru.svg", "ru_RU", "Andrei Stepanov"               },
+    { "Български",              "",                               "bg_BG", "zabbg"                        },
     { "Deutsch",                ":/TrayWeather/languages/de.svg", "de_DE", "Andreas Lüdeke"                },
     { "Français",               ":/TrayWeather/languages/fr.svg", "fr_FR", "Stephane D."                   },
     { "简体中文",                ":/TrayWeather/languages/cn.svg", "zh_CN", "Chow Yuk Hong"                 },
