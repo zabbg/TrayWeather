@@ -562,6 +562,11 @@ void TrayWeather::updateTooltip()
             ratioY *= ratio;
           }
 
+          // Apply user-controlled glyph scale after automatic fitting.
+          const double textScale = static_cast<double>(m_configuration.trayTextScale) / 100.;
+          ratioX *= textScale;
+          ratioY *= textScale;
+
           painter.begin(&pixmap);
           painter.translate(rect.center());
           painter.scale(ratioX, ratioY);
