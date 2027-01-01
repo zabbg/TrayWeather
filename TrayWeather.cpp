@@ -229,6 +229,7 @@ void TrayWeather::showConfiguration()
   m_configuration.trayTextDegree  = configuration.trayTextDegree;
   m_configuration.trayTextFont    = configuration.trayTextFont;
   m_configuration.trayFontSpacing = configuration.trayFontSpacing;
+  m_configuration.trayTextScale   = configuration.trayTextScale;
   m_configuration.trayBackAuto    = configuration.trayBackAuto;
   m_configuration.trayBackColor   = configuration.trayBackColor;
   m_configuration.trayBorderAuto  = configuration.trayBorderAuto;
